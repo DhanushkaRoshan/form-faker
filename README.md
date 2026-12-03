@@ -1,4 +1,4 @@
-# Form Faker
+# Form Filler: Random Data
 
 > Originally built in 2024. Uploaded to GitHub in 2026.
 
@@ -22,7 +22,7 @@ A Firefox extension that fills form fields with realistic random data. Right-cli
 ## Usage
 
 1. Right-click any input field or textarea
-2. Hover over **🎲 Random Inputs**
+2. Hover over **🎲 Form Filler**
 3. Pick a data type or click **✨ Auto Fill** for the best guess
 
 ## Development

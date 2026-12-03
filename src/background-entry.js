@@ -136,7 +136,7 @@ function createMenu(id, props) {
   browser.contextMenus.create({ id, parentId: "random-inputs", contexts: ["editable"], ...props });
 }
 
-browser.contextMenus.create({ id: "random-inputs", title: "🎲 Random Inputs", contexts: ["editable"] });
+browser.contextMenus.create({ id: "random-inputs", title: "🎲 Form Filler", contexts: ["editable"] });
 createMenu("fill-suggested", { title: "✨ Auto Fill (Best Guess)" });
 createMenu("sep-suggested", { type: "separator" });
 

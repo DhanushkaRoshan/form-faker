@@ -2511,7 +2511,7 @@ Try adjusting maxTime or maxRetries parameters for faker.helpers.unique().`);
   function createMenu(id, props) {
     browser.contextMenus.create({ id, parentId: "random-inputs", contexts: ["editable"], ...props });
   }
-  browser.contextMenus.create({ id: "random-inputs", title: "\u{1F3B2} Random Inputs", contexts: ["editable"] });
+  browser.contextMenus.create({ id: "random-inputs", title: "\u{1F3B2} Form Filler", contexts: ["editable"] });
   createMenu("fill-suggested", { title: "\u2728 Auto Fill (Best Guess)" });
   createMenu("sep-suggested", { type: "separator" });
   MENU_ITEMS.forEach((item) => createMenu(item.id, { title: item.title }));
