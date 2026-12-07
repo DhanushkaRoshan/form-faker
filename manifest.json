@@ -19,12 +19,22 @@
   ],
   "icons": {
     "48": "icons/icon-48.png",
-    "96": "icons/icon-96.png"
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
   },
   "background": {
     "scripts": [
       "background.js"
     ]
+  },
+  "commands": {
+    "auto-fill": {
+      "suggested_key": {
+        "default": "Alt+Shift+F",
+        "mac": "MacCtrl+Shift+F"
+      },
+      "description": "Auto fill the focused field (best guess)"
+    }
   },
   "content_scripts": [
     {

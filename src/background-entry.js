@@ -136,7 +136,7 @@ function createMenu(id, props) {
   browser.contextMenus.create({ id, parentId: "random-inputs", contexts: ["editable"], ...props });
 }
 
-browser.contextMenus.create({ id: "random-inputs", title: "🎲 Form Filler", contexts: ["editable"] });
+browser.contextMenus.create({ id: "random-inputs", title: "Form Filler", contexts: ["editable"] });
 createMenu("fill-suggested", { title: "✨ Auto Fill (Best Guess)" });
 createMenu("sep-suggested", { type: "separator" });
 
@@ -186,9 +186,47 @@ browser.contextMenus.onShown.addListener((info) => {
 
   const guessed = guessFieldType(lastFieldInfo);
   const label = MENU_ITEMS.find((i) => i.id === guessed)?.title || "Best Guess";
-  updates.push(browser.contextMenus.update("fill-suggested", { title: `✨ Auto Fill → ${label}` }));
+  const autoFillTitle = autoFillShortcut
+    ? `✨ Auto Fill → ${label}  (${autoFillShortcut})`
+    : `✨ Auto Fill → ${label}`;
+  updates.push(browser.contextMenus.update("fill-suggested", { title: autoFillTitle }));
 
   Promise.all(updates).then(() => browser.contextMenus.refresh());
+});
+
+// Keyboard shortcut for Auto Fill
+
+let autoFillShortcut = "";
+
+function formatShortcut(shortcut) {
+  return shortcut.replace("MacCtrl", "Ctrl").replace("Command", "Cmd");
+}
+
+function loadAutoFillShortcut() {
+  browser.commands.getAll().then((commands) => {
+    const cmd = commands.find((c) => c.name === "auto-fill");
+    autoFillShortcut = cmd?.shortcut ? formatShortcut(cmd.shortcut) : "";
+  });
+}
+
+loadAutoFillShortcut();
+if (browser.commands.onChanged) browser.commands.onChanged.addListener(loadAutoFillShortcut);
+
+browser.commands.onCommand.addListener(async (command) => {
+  if (command !== "auto-fill") return;
+
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  if (!tab) return;
+
+  const fieldInfo = await browser.tabs
+    .sendMessage(tab.id, { action: "get-focused-field" })
+    .catch(() => null);
+  if (!fieldInfo) return;
+
+  browser.tabs.sendMessage(tab.id, {
+    action: "fill-focused-field",
+    value: generateValue(guessFieldType(fieldInfo)),
+  });
 });
 
 browser.contextMenus.onHidden.addListener(() => {

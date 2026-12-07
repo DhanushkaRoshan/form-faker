@@ -22,10 +22,33 @@ function getFieldInfo(element) {
   };
 }
 
+function isFillable(el) {
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === "TEXTAREA") return !el.readOnly && !el.disabled;
+  if (el.tagName !== "INPUT") return false;
+  const blocked = ["hidden", "submit", "button", "reset", "checkbox", "radio", "file", "image"];
+  return !blocked.includes(el.type) && !el.readOnly && !el.disabled;
+}
+
+function getFocusedField() {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return isFillable(el) ? el : null;
+}
+
+function fillElement(element, value) {
+  if (element.isContentEditable) {
+    element.textContent = value;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  } else {
+    setNativeValue(element, value);
+  }
+}
+
 function setNativeValue(element, value) {
-  const setter =
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set ||
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+  const proto = element.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
 
   if (setter) setter.call(element, value);
   else element.value = value;
@@ -49,12 +72,17 @@ function getEditableFields() {
 
 browser.runtime.onMessage.addListener((message) => {
   if (message.action === "fill-field" && lastRightClickedElement) {
-    if (lastRightClickedElement.isContentEditable) {
-      lastRightClickedElement.textContent = message.value;
-      lastRightClickedElement.dispatchEvent(new Event("input", { bubbles: true }));
-    } else {
-      setNativeValue(lastRightClickedElement, message.value);
-    }
+    fillElement(lastRightClickedElement, message.value);
+  }
+
+  if (message.action === "get-focused-field") {
+    const el = getFocusedField();
+    return Promise.resolve(el ? getFieldInfo(el) : null);
+  }
+
+  if (message.action === "fill-focused-field") {
+    const el = getFocusedField();
+    if (el) fillElement(el, message.value);
   }
 
   if (message.action === "get-all-fields") {
